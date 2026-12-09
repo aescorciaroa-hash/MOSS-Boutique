@@ -2651,10 +2651,10 @@ h1, h2, h3, h4 { letter-spacing: -0.025em; }
 .store__cta strong { font-size: 16px; font-weight: 800; }
 .store__cta span:not(.card__title-icon) { font-size: 13.5px; color: var(--text-2); }
 .sf-incart { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; background: var(--soft-bg); color: var(--soft-fg); border: 1.5px solid var(--soft-border); }
-.sf-buy { display: flex; gap: 10px; align-items: center; }
-.sf-buy .stepper { height: 48px; }
-.sf-buy .stepper button { width: 34px; }
-.sf-buy .btn { flex: 1; }
+.sf-buy { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
+.sf-buy .stepper { height: 48px; flex: none; }
+.sf-buy .stepper button { width: 30px; }
+.sf-buy .btn { flex: 1 1 150px; min-width: 0; padding: 0 14px; overflow: hidden; }
 .sf-gate { padding: 14px 16px; border-radius: 16px; background: var(--soft-bg); border: 1.5px solid var(--soft-border); display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--text-2); }
 .sf-gate strong { color: var(--text); }
 .sf-gate__actions { display: flex; gap: 8px; flex-wrap: wrap; }
