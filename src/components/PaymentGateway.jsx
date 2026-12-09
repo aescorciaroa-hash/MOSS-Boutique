@@ -23,17 +23,6 @@ function cardBrand(num) {
 }
 const BRAND_NAME = { visa: 'VISA', mastercard: 'Mastercard', amex: 'American Express' }
 
-function luhn(num) {
-  const d = digitsOf(num)
-  let sum = 0
-  for (let i = 0; i < d.length; i++) {
-    let n = +d[d.length - 1 - i]
-    if (i % 2) { n *= 2; if (n > 9) n -= 9 }
-    sum += n
-  }
-  return d.length >= 13 && sum % 10 === 0
-}
-
 function formatCard(value) {
   const d = digitsOf(value)
   if (cardBrand(d) === 'amex') return d.slice(0, 15).replace(/^(\d{0,4})(\d{0,6})(\d{0,5}).*/, (_, a, b, c) => [a, b, c].filter(Boolean).join(' '))
@@ -267,7 +256,7 @@ export default function PaymentGateway({ method, total, phone, storeName, onAppr
   const validate = () => {
     const e = {}
     if (method === 'tarjeta') {
-      if (!luhn(card.number)) e.number = 'Revisa el número de la tarjeta.'
+      if (digitsOf(card.number).length < 13) e.number = 'Escribe el número completo de la tarjeta.'
       if (card.name.trim().split(/\s+/).length < 2) e.name = 'Escribe nombre y apellido.'
       const [mm, yy] = card.exp.split('/').map(Number)
       const now = new Date()
@@ -286,8 +275,8 @@ export default function PaymentGateway({ method, total, phone, storeName, onAppr
   const pay = () => {
     if (!validate()) return
     if (method === 'tarjeta') {
-      // Las tarjetas terminadas en 0002 se rechazan.
-      outcome.current = digitsOf(card.number).endsWith('0002') ? 'Tu banco rechazó la transacción por fondos insuficientes.' : 'ok'
+      // Cualquier número de tarjeta se aprueba.
+      outcome.current = 'ok'
       setStep('processing')
     } else {
       if (method === 'daviplata') { setOtp(String(Math.floor(100000 + Math.random() * 900000))); setOtpErr('') }
