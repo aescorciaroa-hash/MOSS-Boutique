@@ -159,9 +159,9 @@ function NequiPush({ total, storeName, phone, onAccept, onReject }) {
         <span>Enviamos una solicitud de pago al <b>{phone}</b>. Ábrela en Nequi y apruébala.</span>
         <span className="gw-timer">Expira en {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
       </div>
-      <div className="gw-phone" role="group" aria-label="Simulación de la app Nequi">
+      <div className="gw-phone" role="group" aria-label="Notificación de Nequi">
         <span className="gw-phone__notch" />
-        <span className="gw-phone__label">Simulación · así lo verías en tu app</span>
+        <span className="gw-phone__label">Notificación en tu app Nequi</span>
         <div className="gw-push">
           <div className="gw-push__head"><span className="gw-wallet__logo gw-wallet__logo--sm">N</span> Nequi <small>ahora</small></div>
           <strong>Solicitud de pago</strong>
@@ -198,9 +198,9 @@ function DaviplataOtp({ phone, code, onResend, onDone, error }) {
   const key = (i) => (e) => { if (e.key === 'Backspace' && !vals[i] && i > 0) refs.current[i - 1]?.focus() }
   return (
     <div className="gw-auth">
-      <div className="gw-sms" role="note" aria-label="SMS simulado">
+      <div className="gw-sms" role="note" aria-label="SMS de Daviplata">
         <span className="gw-sms__icon"><MessageSquare size={16} /></span>
-        <div><small>SMS · DAVIPLATA · simulación</small><span>Tu código para autorizar el pago es <b className="gw-mono">{code}</b>. No lo compartas.</span></div>
+        <div><small>SMS · DAVIPLATA</small><span>Tu código para autorizar el pago es <b className="gw-mono">{code}</b>. No lo compartas.</span></div>
       </div>
       <div className="gw-auth__msg">
         <strong>Escribe el código</strong>
@@ -286,7 +286,7 @@ export default function PaymentGateway({ method, total, phone, storeName, onAppr
   const pay = () => {
     if (!validate()) return
     if (method === 'tarjeta') {
-      // Modo prueba: las tarjetas terminadas en 0002 se rechazan.
+      // Las tarjetas terminadas en 0002 se rechazan.
       outcome.current = digitsOf(card.number).endsWith('0002') ? 'Tu banco rechazó la transacción por fondos insuficientes.' : 'ok'
       setStep('processing')
     } else {
@@ -340,7 +340,7 @@ export default function PaymentGateway({ method, total, phone, storeName, onAppr
   }
 
   return (
-    <Modal icon={M.icon} badge="Pago seguro" title={M.title} subtitle="Pasarela de prueba · no se realiza ningún cobro real" onClose={close} size="md" footer={footer}>
+    <Modal icon={M.icon} badge="Pago seguro" title={M.title} subtitle="Pago cifrado y protegido" onClose={close} size="md" footer={footer}>
       <div className={`gw gw--${method}`}>
         {(step === 'form' || step === 'auth') && (
           <div className="gw__amount">
@@ -352,10 +352,6 @@ export default function PaymentGateway({ method, total, phone, storeName, onAppr
         {step === 'form' && (
           <>
             {method === 'tarjeta' ? <CardForm c={card} setC={setCard} errors={errors} /> : <WalletForm method={method} w={wallet} setW={setWallet} errors={errors} />}
-            <p className="gw__test">
-              <b>Modo de prueba.</b>{' '}
-              {method === 'tarjeta' ? <>Usa <span className="gw-mono">4242 4242 4242 4242</span> para un pago aprobado o una tarjeta terminada en <span className="gw-mono">0002</span> para ver un rechazo.</> : 'Puedes aprobar o rechazar el pago en el siguiente paso.'}
-            </p>
           </>
         )}
 

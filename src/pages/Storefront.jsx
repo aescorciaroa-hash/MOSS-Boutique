@@ -367,7 +367,7 @@ function OrdersPage({ orders, settings, productMap, onInvoice, onShop, onInvoice
           <Empty
             icon={ClipboardList}
             title={orders.length ? 'No hay pedidos con estos filtros' : 'Aún no tienes pedidos'}
-            text={orders.length ? 'Prueba con otra búsqueda o estado.' : 'Cuando compres, aquí verás el estado de cada pedido.'}
+            text={orders.length ? 'Intenta con otra búsqueda o estado.' : 'Cuando compres, aquí verás el estado de cada pedido.'}
             action={!orders.length && <button className="btn btn--primary" onClick={onShop}><ShoppingBag size={16} /> Ir al catálogo</button>}
           />
         )}
@@ -659,7 +659,7 @@ function InvoicesPage({ orders, settings, onOpen, onShop, onOrders }) {
           <Empty
             icon={ReceiptText}
             title={orders.length ? 'No hay facturas con estos filtros' : 'Aún no tienes facturas'}
-            text={orders.length ? 'Prueba con otra búsqueda o estado.' : 'Cuando hagas tu primer pedido, aquí podrás ver e imprimir su factura.'}
+            text={orders.length ? 'Intenta con otra búsqueda o estado.' : 'Cuando hagas tu primer pedido, aquí podrás ver e imprimir su factura.'}
             action={!orders.length && <button className="btn btn--primary" onClick={onShop}><ShoppingBag size={16} /> Ir al catálogo</button>}
           />
         )}
@@ -1040,7 +1040,7 @@ export default function Storefront() {
               })}
             </div>
           ) : (
-            <Empty icon={Search} title="No encontramos prendas" text="Prueba con otra búsqueda o categoría." />
+            <Empty icon={Search} title="No encontramos prendas" text="Intenta con otra búsqueda o categoría." />
           )}
         </section>
 

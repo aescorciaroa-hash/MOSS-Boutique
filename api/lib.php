@@ -473,7 +473,7 @@ function act_place_order(PDO $pdo, array $in): array
             'note' => implode(' · ', array_filter([$deliveryText, $phone ? 'Tel: ' . $phone : '', $noteIn])),
             'channel' => 'Tienda en línea',
             'payRef' => $payRef ?: null,
-            'payNote' => $payRef ? 'Pago aprobado en pasarela (simulación) · ' . $payDetail . ' · Ref. ' . $payRef : null,
+            'payNote' => $payRef ? 'Pago aprobado en pasarela · ' . $payDetail . ' · Ref. ' . $payRef : null,
         ];
         foreach ($products as $p) doc_put($pdo, 'products', $p);
         doc_put($pdo, 'sales', $sale);

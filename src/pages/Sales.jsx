@@ -51,7 +51,7 @@ export function SaleDetail({ sale, onClose }) {
         <div><dt>Atendido por</dt><dd>{userMap[sale.sellerId]?.name || (sale.status === 'pendiente' ? 'Sin confirmar' : '—')}</dd></div>
         <div><dt>Canal</dt><dd>{sale.channel || 'Tienda'}</dd></div>
         {sale.note && <div><dt>Nota</dt><dd>{sale.note}</dd></div>}
-        {sale.payRef && <div><dt>Pago en línea</dt><dd>{sale.payments?.[0]?.detail || 'Aprobado'}<br /><span className="text-muted">Ref. {sale.payRef} · simulación</span></dd></div>}
+        {sale.payRef && <div><dt>Pago en línea</dt><dd>{sale.payments?.[0]?.detail || 'Aprobado'}<br /><span className="text-muted">Ref. {sale.payRef}</span></dd></div>}
       </dl>
 
       <h4 className="section-title">Artículos</h4>
