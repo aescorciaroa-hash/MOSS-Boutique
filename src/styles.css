@@ -2695,8 +2695,8 @@ h1, h2, h3, h4 { letter-spacing: -0.025em; }
 .login__panel { justify-content: center; }
 .drawer .lines { overflow: visible; flex: none; }
 .drawer__body > * { flex-shrink: 0; }
-.drawer .modal__foot { flex-wrap: nowrap; }
-.drawer .modal__foot .btn { padding: 0 16px; }
+.drawer .modal__foot { flex-wrap: wrap; }
+.drawer .modal__foot .btn { flex: 1 1 auto; min-width: 0; padding: 0 16px; justify-content: center; }
 
 /* =========================================================
    Tienda en línea · mismo diseño del panel
