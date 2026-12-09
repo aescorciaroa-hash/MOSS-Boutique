@@ -10,6 +10,7 @@ import { CATEGORIES, COLORS, PAYMENT_METHODS } from '../lib/seed'
 import { fmtDate, fmtDateTime, fmtTime, money, normalize } from '../lib/format'
 import { Avatar, Badge, Drawer, Empty, Field, Modal, Pager, Segmented, Stat, Thumb, usePaged } from '../components/ui'
 import ReceiptModal, { invoiceNo } from '../components/Receipt'
+import PaymentGateway from '../components/PaymentGateway'
 
 function waLink(phone, text) {
   let digits = String(phone || '').replace(/\D/g, '')
@@ -25,10 +26,10 @@ const ORDER_STATUS = {
   completada: ['success', 'Confirmado', CheckCircle2],
   anulada: ['danger', 'Cancelado', XCircle],
 }
-const PAY_TONE = { efectivo: 'green', transferencia: 'blue', nequi: 'violet', daviplata: 'red' }
+const PAY_TONE = { efectivo: 'green', tarjeta: 'amber', transferencia: 'blue', nequi: 'violet', daviplata: 'red' }
 const SECTIONS = [['catalogo', 'Catálogo', LayoutGrid], ['nosotros', 'Compra con nosotros', ShieldCheck, 'Nosotros'], ['contacto', 'Contacto', MessageCircle]]
-const ONLINE_METHODS = ['transferencia', 'nequi', 'daviplata', 'efectivo']
-const METHOD_HINT = { efectivo: 'Pago contra entrega', transferencia: 'Te enviamos los datos', nequi: 'Te enviamos el número', daviplata: 'Te enviamos el número' }
+const ONLINE_METHODS = ['tarjeta', 'nequi', 'daviplata', 'efectivo']
+const METHOD_HINT = { efectivo: 'Pago contra entrega', tarjeta: 'Crédito o débito', nequi: 'Aprueba en tu app', daviplata: 'Código por SMS' }
 
 // ---------------- Detalle de producto ----------------
 function ProductModal({ product, settings, canBuy, inCart, onAdd, onClose }) {
@@ -162,7 +163,8 @@ function CartDrawer({ cart, setQty, remove, onCheckout, onClose }) {
 // ---------------- Finalizar compra ----------------
 function CheckoutModal({ cart, customer, settings, onPlace, onClose }) {
   const [delivery, setDelivery] = useState('envio')
-  const [method, setMethod] = useState('transferencia')
+  const [method, setMethod] = useState('tarjeta')
+  const [gateway, setGateway] = useState(false)
   const [f, setF] = useState({ phone: customer?.phone || '', address: customer?.address || '', city: customer?.city || '', note: '' })
   const [err, setErr] = useState('')
   const set = (k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); setErr('') }
@@ -173,7 +175,22 @@ function CheckoutModal({ cart, customer, settings, onPlace, onClose }) {
   const submit = () => {
     if (f.phone.replace(/\D/g, '').length < 7) return setErr('Escribe un celular para confirmar tu pedido.')
     if (delivery === 'envio' && f.address.trim().length < 5) return setErr('Escribe la dirección de entrega.')
-    onPlace({ delivery, method, ...f })
+    if (method === 'efectivo') return onPlace({ delivery, method, ...f })
+    setGateway(true)
+  }
+
+  if (gateway) {
+    return (
+      <PaymentGateway
+        method={method}
+        total={total}
+        phone={f.phone}
+        storeName={settings.storeName}
+        onApproved={(pay) => onPlace({ delivery, method, ...f, payRef: pay.ref, payDetail: pay.detail })}
+        onBack={() => setGateway(false)}
+        onClose={() => setGateway(false)}
+      />
+    )
   }
 
   return (
@@ -187,7 +204,7 @@ function CheckoutModal({ cart, customer, settings, onPlace, onClose }) {
       footer={
         <>
           <button className="btn btn--secondary" onClick={onClose}>Volver</button>
-          <button className="btn btn--primary btn--lg" onClick={submit}><Check size={18} /> Confirmar pedido · {money(total)}</button>
+          <button className="btn btn--primary btn--lg" onClick={submit}>{method === 'efectivo' ? <><Check size={18} /> Confirmar pedido · {money(total)}</> : <><Lock size={16} /> Ir a pagar · {money(total)}</>}</button>
         </>
       }
     >
@@ -214,7 +231,7 @@ function CheckoutModal({ cart, customer, settings, onPlace, onClose }) {
         <div className="pay__methods sf-methods">
           {PAYMENT_METHODS.filter((m) => ONLINE_METHODS.includes(m.id)).map((m) => (
             <button key={m.id} type="button" className={`pay__method pay__method--${m.id} ${method === m.id ? 'is-active' : ''}`} onClick={() => setMethod(m.id)}>
-              <span className="pay__method-icon">{m.id === 'efectivo' ? <Truck size={20} /> : <CreditCard size={20} />}</span>
+              <span className="pay__method-icon">{m.id === 'efectivo' ? <Truck size={20} /> : m.id === 'tarjeta' ? <CreditCard size={20} /> : <Wallet size={20} />}</span>
               {m.id === 'efectivo' ? 'Contra entrega' : m.name}
               <small>{METHOD_HINT[m.id]}</small>
               {method === m.id && <span className="pay__method-check"><Check size={12} strokeWidth={3} /></span>}
@@ -222,7 +239,9 @@ function CheckoutModal({ cart, customer, settings, onPlace, onClose }) {
           ))}
         </div>
         <p className="pay__note">
-          Tu pedido queda <b>apartado</b> y la tienda lo confirma por WhatsApp. {method === 'efectivo' ? 'Pagas al recibir.' : 'Te enviaremos los datos para el pago.'}
+          {method === 'efectivo'
+            ? <>Tu pedido queda <b>apartado</b> y la tienda lo confirma por WhatsApp. Pagas al recibir.</>
+            : <>Pagas ahora en nuestra <b>pasarela segura</b> y la tienda confirma tu pedido por WhatsApp.</>}
         </p>
         {err && <div className="alert alert--danger">{err}</div>}
       </div>
@@ -1082,7 +1101,8 @@ export default function Storefront() {
             </>
           }
         >
-          <p className="confirm__msg">Apartamos tus prendas. La tienda revisará tu pedido y te contactará al celular que registraste para confirmar el pago y la entrega.</p>
+          {panel.done.payRef && <div className="gw-paid"><ShieldCheck size={16} /> Pago aprobado · Ref. <b className="gw-mono">{panel.done.payRef}</b></div>}
+          <p className="confirm__msg">Apartamos tus prendas. La tienda revisará tu pedido y te contactará al celular que registraste para confirmar {panel.done.payRef ? 'la entrega' : 'el pago y la entrega'}.</p>
         </Modal>
       )}
     </div>

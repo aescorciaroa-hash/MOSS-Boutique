@@ -38,7 +38,7 @@ export function SaleDetail({ sale, onClose }) {
       }
     >
       {sale.status === 'pendiente' && (
-        <div className="pay__note"><b>Pedido de la tienda en línea.</b> El stock está apartado. Confirma cuando recibas el pago, o recházalo para devolver las unidades al inventario.</div>
+        <div className="pay__note"><b>Pedido de la tienda en línea.</b> El stock está apartado. {sale.payRef ? 'El cliente pagó en la pasarela (simulación). Confirma para registrarlo como venta,' : 'Confirma cuando recibas el pago,'} o recházalo para devolver las unidades al inventario.</div>
       )}
       {sale.status === 'anulada' && (
         <div className="alert alert--danger">
@@ -51,6 +51,7 @@ export function SaleDetail({ sale, onClose }) {
         <div><dt>Atendido por</dt><dd>{userMap[sale.sellerId]?.name || (sale.status === 'pendiente' ? 'Sin confirmar' : '—')}</dd></div>
         <div><dt>Canal</dt><dd>{sale.channel || 'Tienda'}</dd></div>
         {sale.note && <div><dt>Nota</dt><dd>{sale.note}</dd></div>}
+        {sale.payRef && <div><dt>Pago en línea</dt><dd>{sale.payments?.[0]?.detail || 'Aprobado'}<br /><span className="text-muted">Ref. {sale.payRef} · simulación</span></dd></div>}
       </dl>
 
       <h4 className="section-title">Artículos</h4>

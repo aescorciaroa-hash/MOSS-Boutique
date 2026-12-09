@@ -390,7 +390,7 @@ function act_update_profile(PDO $pdo, array $in): array
     return ['state' => build_state($pdo)];
 }
 
-const ONLINE_METHODS = ['transferencia', 'nequi', 'daviplata', 'efectivo'];
+const ONLINE_METHODS = ['tarjeta', 'nequi', 'daviplata', 'efectivo'];
 
 function act_place_order(PDO $pdo, array $in): array
 {
@@ -404,6 +404,9 @@ function act_place_order(PDO $pdo, array $in): array
     $address = str_in($in, 'address', 200);
     $city = str_in($in, 'city', 80);
     $noteIn = str_in($in, 'note', 300);
+    // Pasarela simulada: la referencia solo se anota; el pedido sigue pendiente hasta que la tienda lo confirme.
+    $payRef = $method === 'efectivo' ? '' : preg_replace('/[^A-Z0-9-]/', '', strtoupper(str_in($in, 'payRef', 24)));
+    $payDetail = $method === 'efectivo' ? '' : str_in($in, 'payDetail', 80);
     if (strlen(digits($phone)) < 7) fail('Escribe un celular para confirmar tu pedido.');
     if ($delivery === 'envio' && mb_strlen($address) < 5) fail('Escribe la dirección de entrega.');
 
@@ -464,10 +467,12 @@ function act_place_order(PDO $pdo, array $in): array
         $sale = [
             'id' => uid('s'), 'number' => $number, 'date' => $now, 'items' => $items,
             'subtotal' => $subtotal, 'discount' => 0, 'tax' => $tax, 'total' => $total,
-            'payments' => [['method' => $method, 'amount' => $total]], 'received' => $total, 'change' => 0,
+            'payments' => [array_filter(['method' => $method, 'amount' => $total, 'ref' => $payRef ?: null, 'detail' => $payDetail ?: null], fn($v) => $v !== null)], 'received' => $total, 'change' => 0,
             'customerId' => $cid, 'sellerId' => null, 'status' => 'pendiente', 'voidReason' => null,
             'note' => implode(' · ', array_filter([$deliveryText, $phone ? 'Tel: ' . $phone : '', $noteIn])),
             'channel' => 'Tienda en línea',
+            'payRef' => $payRef ?: null,
+            'payNote' => $payRef ? 'Pago aprobado en pasarela (simulación) · ' . $payDetail . ' · Ref. ' . $payRef : null,
         ];
         foreach ($products as $p) doc_put($pdo, 'products', $p);
         doc_put($pdo, 'sales', $sale);

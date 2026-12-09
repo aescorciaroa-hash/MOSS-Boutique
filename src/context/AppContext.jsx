@@ -219,11 +219,11 @@ export function AppProvider({ children }) {
 
   // ---------------- Pedidos ----------------
   // Compra desde la tienda: el servidor valida precios y stock, aparta las unidades y crea el pedido.
-  const placeOrder = useCallback(async ({ items, method, delivery, address, city, phone, note }) => {
+  const placeOrder = useCallback(async ({ items, method, delivery, address, city, phone, note, payRef, payDetail }) => {
     try {
       const r = await run('placeOrder', {
         items: items.map(({ productId, variantId, qty }) => ({ productId, variantId, qty })),
-        method, delivery, address, city, phone, note,
+        method, delivery, address, city, phone, note, payRef, payDetail,
       }, { silent: true })
       return { sale: r.sale }
     } catch (e) {
