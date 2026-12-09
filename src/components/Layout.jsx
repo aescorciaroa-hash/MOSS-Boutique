@@ -21,9 +21,9 @@ const NAV = [
 
 export default function Layout() {
   const { user, isAdmin, logout, theme, setTheme, lowStock, settings, sales, customerMap } = useApp()
-  // Portátil: el menú queda compacto (solo iconos) y se abre solo al pasar el mouse.
-  // Solo en computador (pantalla ancha y con mouse); en celular/tablet el menú es el panel completo de ☰.
-  const desktopQuery = '(min-width: 861px) and (hover: hover)'
+  // Pantalla ancha (computador o tablet): el menú queda compacto (solo iconos) y se abre
+  // al pasar el mouse o al tocarlo; en celular el menú es el panel completo de ☰.
+  const desktopQuery = '(min-width: 861px)'
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia(desktopQuery).matches)
   useEffect(() => {
     const mq = window.matchMedia(desktopQuery)
@@ -36,6 +36,14 @@ export default function Layout() {
   const collapsed = isDesktop && !peek
   const onSideEnter = () => { if (!isDesktop) return; clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(true), 90) }
   const onSideLeave = () => { clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(false), 140) }
+  const sideRef = useRef(null)
+  // En pantallas táctiles no hay "salir con el mouse": al tocar fuera del menú, se cierra.
+  useEffect(() => {
+    if (!peek) return
+    const onDown = (e) => { if (sideRef.current && !sideRef.current.contains(e.target)) { clearTimeout(peekTimer.current); setPeek(false) } }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [peek])
   const [mobileOpen, setMobileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const navigate = useNavigate()
@@ -75,7 +83,7 @@ export default function Layout() {
 
   return (
     <div className={`shell ${isDesktop ? `shell--auto ${collapsed ? 'shell--collapsed' : 'shell--peek'}` : ''} ${mobileOpen ? 'shell--mobile-open' : ''}`}>
-      <aside className="sidebar" onMouseEnter={onSideEnter} onMouseLeave={onSideLeave} onFocus={onSideEnter} onBlur={onSideLeave}>
+      <aside ref={sideRef} className="sidebar" onClick={() => { if (isDesktop && !peek) { clearTimeout(peekTimer.current); setPeek(true) } }} onMouseEnter={onSideEnter} onMouseLeave={onSideLeave} onFocus={onSideEnter} onBlur={onSideLeave}>
         <div className="sidebar__brand">
           <div className="brand-mark"><ShoppingBag size={20} strokeWidth={2.2} /></div>
           <div className="sidebar__brand-text">
