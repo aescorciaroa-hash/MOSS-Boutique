@@ -779,7 +779,7 @@ export default function Storefront() {
     const sale = r.sale
     setCart([])
     setPanel({ done: sale })
-    toast('Pedido recibido', 'success', `${invoiceNo(settings, sale.number)} · ${money(sale.total)} · pendiente de confirmar`)
+    toast(sale.status === 'completada' ? 'Pago aprobado' : 'Pedido recibido', 'success', `${invoiceNo(settings, sale.number)} · ${money(sale.total)} · ${sale.status === 'completada' ? 'pedido confirmado' : 'pendiente de confirmar'}`)
   }
 
   return (
@@ -1093,7 +1093,7 @@ export default function Storefront() {
       {invoice && <ReceiptModal sale={invoice} onClose={() => setInvoice(null)} />}
       {notif && <ClientNotifications orders={orders} settings={settings} seenAt={notif.seenAt} onClose={() => setNotif(null)} onGo={(id) => { setNotif(null); goSection(id) }} />}
       {panel?.done && (
-        <Modal icon={CheckCircle2} tone="success" badge="Pendiente" title="¡Pedido recibido!" subtitle={`${invoiceNo(settings, panel.done.number)} · ${money(panel.done.total)}`} onClose={() => setPanel(null)} size="sm"
+        <Modal icon={CheckCircle2} tone="success" badge={panel.done.status === 'completada' ? 'Pagado' : 'Pendiente'} title={panel.done.status === 'completada' ? '¡Pedido confirmado!' : '¡Pedido recibido!'} subtitle={`${invoiceNo(settings, panel.done.number)} · ${money(panel.done.total)}`} onClose={() => setPanel(null)} size="sm"
           footer={
             <>
               <button className="btn btn--secondary" onClick={() => { setPanel(null); goSection('pedidos') }}><ClipboardList size={16} /> Ver mis pedidos</button>
@@ -1102,7 +1102,9 @@ export default function Storefront() {
           }
         >
           {panel.done.payRef && <div className="gw-paid"><ShieldCheck size={16} /> Pago aprobado · Ref. <b className="gw-mono">{panel.done.payRef}</b></div>}
-          <p className="confirm__msg">Apartamos tus prendas. La tienda revisará tu pedido y te contactará al celular que registraste para confirmar {panel.done.payRef ? 'la entrega' : 'el pago y la entrega'}.</p>
+          <p className="confirm__msg">{panel.done.status === 'completada'
+            ? 'Tu pago fue aprobado y tu pedido quedó confirmado. La tienda te contactará al celular que registraste para coordinar la entrega.'
+            : 'Apartamos tus prendas. La tienda revisará tu pedido y te contactará al celular que registraste para confirmar el pago y la entrega.'}</p>
         </Modal>
       )}
     </div>

@@ -404,7 +404,7 @@ function act_place_order(PDO $pdo, array $in): array
     $address = str_in($in, 'address', 200);
     $city = str_in($in, 'city', 80);
     $noteIn = str_in($in, 'note', 300);
-    // Pasarela simulada: la referencia solo se anota; el pedido sigue pendiente hasta que la tienda lo confirme.
+    // Pasarela simulada: si el pago se aprobó en la pasarela, el pedido queda confirmado de inmediato.
     $payRef = $method === 'efectivo' ? '' : preg_replace('/[^A-Z0-9-]/', '', strtoupper(str_in($in, 'payRef', 24)));
     $payDetail = $method === 'efectivo' ? '' : str_in($in, 'payDetail', 80);
     if (strlen(digits($phone)) < 7) fail('Escribe un celular para confirmar tu pedido.');
@@ -468,7 +468,8 @@ function act_place_order(PDO $pdo, array $in): array
             'id' => uid('s'), 'number' => $number, 'date' => $now, 'items' => $items,
             'subtotal' => $subtotal, 'discount' => 0, 'tax' => $tax, 'total' => $total,
             'payments' => [array_filter(['method' => $method, 'amount' => $total, 'ref' => $payRef ?: null, 'detail' => $payDetail ?: null], fn($v) => $v !== null)], 'received' => $total, 'change' => 0,
-            'customerId' => $cid, 'sellerId' => null, 'status' => 'pendiente', 'voidReason' => null,
+            'customerId' => $cid, 'sellerId' => null, 'status' => $payRef ? 'completada' : 'pendiente', 'voidReason' => null,
+            'confirmedAt' => $payRef ? $now : null,
             'note' => implode(' · ', array_filter([$deliveryText, $phone ? 'Tel: ' . $phone : '', $noteIn])),
             'channel' => 'Tienda en línea',
             'payRef' => $payRef ?: null,
